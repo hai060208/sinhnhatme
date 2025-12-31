@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chúc Mừng Sinh Nhật Mẹ Yêu!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* Tối ưu hóa cơ bản cho Mobile */
+        * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+        
+        body {
+            margin: 0;
+            background: #0d0d0d;
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #overlay {
+            position: relative;
+            z-index: 100;
+            text-align: center;
+            padding: 10px;
+            width: 100%;
+        }
+
+        /* Hộp quà - Giữ nguyên nhưng scale nhẹ trên Mobile */
+        .gift-container {
+            cursor: pointer;
+            transition: transform 0.3s ease-out;
+            margin: 0 auto 20px;
+            animation: giftBounce 2s infinite ease-in-out;
+        }
+        
+        @media (max-width: 600px) {
+            .gift-container { transform: scale(0.8); }
+        }
+
+        .box {
+            width: 150px;
+            height: 120px;
+            background: #e6007a;
+            position: relative;
+            border-radius: 8px;
+            box-shadow: 0 15px 40px rgba(230, 0, 122, 0.6), inset 0 0 10px rgba(255,255,255,0.3);
+            margin: 0 auto;
+        }
+        
+        .box-lid {
+            width: 160px;
+            height: 35px;
+            background: #ff3399;
+            position: absolute;
+            top: -25px;
+            left: -5px;
+            border-radius: 8px;
+            z-index: 2;
+        }
+        
+        .ribbon {
+            width: 25px;
+            height: 100%;
+            background: #ffd700;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        @keyframes giftBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Chữ ban đầu - Tự động co giãn theo màn hình */
+        #initial-message {
+            font-family: 'Pacifico', cursive;
+            font-size: clamp(1.5rem, 8vw, 2.5rem);
+            color: #ffcc00;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.7);
+            margin-bottom: 20px;
+            animation: glow 1.5s infinite alternate;
+        }
+
+        .btn-open {
+            background: linear-gradient(45deg, #ff4757, #e6007a);
+            border: none;
+            padding: 15px 30px;
+            color: white;
+            font-size: clamp(1.2rem, 5vw, 1.6rem);
+            font-family: 'Dancing Script', cursive;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(255, 71, 87, 0.8);
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Màn hình lời chúc */
+        #message {
+            display: none;
+            pointer-events: none;
+            margin-top: 20px;
+            animation: fadeIn 1s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1#main-title {
+            font-size: clamp(2.5rem, 10vw, 5rem);
+            margin: 0;
+            background: linear-gradient(45deg, #ff6b81, #ffcc00, #a8ff78, #00d2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(255, 107, 129, 0.5);
+            line-height: 1.2;
+        }
+
+        #message p {
+            font-family: 'Pacifico', cursive;
+            font-size: clamp(1.2rem, 5vw, 2rem);
+            color: #ffe0b2;
+            margin: 15px 0;
+            padding: 0 15px;
+        }
+
+        .small-italic {
+            font-size: clamp(1rem, 4vw, 1.5rem) !important;
+            color: #ffeb3b !important;
+            font-style: italic;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+            70% { box-shadow: 0 0 0 20px rgba(255, 71, 87, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bgMusic" loop>
+        <source src="nhac_sinh_nhat_cua_ban.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="fireworkSound">
+        <source src="tieng_phao_no_cua_ban.mp3" type="audio/mpeg">
+    </audio>
+
+    <canvas id="canvas"></canvas>
+
+    <div id="overlay">
+        <div id="start-screen">
+            <p id="initial-message">Mở quà của con đi Mẹ ❤️</p>
+            <div class="gift-container" onclick="openGift()">
+                <div class="box">
+                    <div class="box-lid"></div>
+                    <div class="ribbon"></div>
+                </div>
+            </div>
+            <button class="btn-open" onclick="openGift()">NHẤN ĐỂ MỞ BẤT NGỜ!</button>
+        </div>
+
+        <div id="message">
+            <h1 id="main-title">CHÚC MỪNG <br> SINH NHẬT MẸ!</h1>
+            <p>Con chúc Mẹ luôn trẻ đẹp, mạnh khỏe và cười thật tươi mỗi ngày!</p>
+            <p class="small-italic">(Con yêu Mẹ nhiều nhất trên đời! ❤️❤️❤️)</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script>
+        const canvas = document.getElementById('canvas');
+        const bgMusic = document.getElementById('bgMusic');
+        const fireworkSound = document.getElementById('fireworkSound');
+
+        function openGift() {
+            fireworkSound.play().catch(e => console.log("Lỗi âm thanh: ", e));
+            bgMusic.play().catch(e => console.log("Lỗi nhạc: ", e));
+
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('message').style.display = 'block';
+
+            startFireworks();
+            setInterval(createHeart, 500);
+        }
+
+        function startFireworks() {
+            const duration = 15 * 1000;
+            const animationEnd = Date.now() + duration;
+            const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 10 };
+
+            function randomInRange(min, max) { return Math.random() * (max - min) + min; }
+
+            const interval = setInterval(function() {
+                const timeLeft = animationEnd - Date.now();
+                if (timeLeft <= 0) return clearInterval(interval);
+
+                const particleCount = 40 * (timeLeft / duration);
+                // Nổ rải rác trên màn hình dọc
+                confetti(Object.assign({}, defaults, { 
+                    particleCount, 
+                    origin: { x: randomInRange(0.1, 0.9), y: randomInRange(0.2, 0.7) } 
+                }));
+            }, 400);
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.style.position = 'absolute';
+            heart.style.left = Math.random() * 90 + 'vw';
+            heart.style.top = '-50px';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            heart.style.color = `hsl(${Math.random() * 360}, 100%, 70%)`;
+            heart.style.opacity = Math.random() * 0.7 + 0.3;
+            heart.style.animation = `fall ${Math.random() * 4 + 4}s linear forwards`;
+            heart.style.zIndex = '50';
+            document.body.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, 8000);
+        }
+
+        // Tối ưu hiệu ứng rơi cho điện thoại
+        const styleSheet = document.createElement("style");
+        styleSheet.innerText = `
+            @keyframes fall {
+                0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+                100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+            }
+            @keyframes glow { from { opacity: 0.7; } to { opacity: 1; } }
+        `;
+        document.head.appendChild(styleSheet);
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    </script>
+</body>
+</html>
